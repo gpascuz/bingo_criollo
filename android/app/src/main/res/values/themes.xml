@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BingoCriollo" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#E4B84D</item>
+        <item name="colorPrimaryVariant">#B68320</item>
+        <item name="colorOnPrimary">#161004</item>
+        <item name="colorSecondary">#75AADB</item>
+        <item name="android:statusBarColor">#061526</item>
+        <item name="android:navigationBarColor">#061526</item>
+        <item name="android:windowBackground">#081D36</item>
+    </style>
+</resources>

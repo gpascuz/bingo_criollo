@@ -1,0 +1,17 @@
+{
+  "name": "bingo-criollo",
+  "version": "1.0.0",
+  "description": "Bingo Criollo — Bingo familiar argentino de 90 bolillas, 100% offline en red local con voz femenina argentina",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "socket.io": "^4.8.1"
+  }
+}

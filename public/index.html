@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bingo Criollo — Mis Cartones</title>
+  <link rel="icon" type="image/png" href="/img/icon.png" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="splashOverlay" class="splash-overlay">
+    <img src="/img/splash.jpg" alt="Bingo Criollo" />
+  </div>
+
+  <!-- Pantalla de Ingreso -->
+  <main id="joinScreen" class="app-shell">
+    <section class="join-card">
+      <img src="/img/icon.png" alt="Bingo Criollo" class="join-logo" />
+      <h1 class="join-title">BINGO CRIOLLO</h1>
+      <div class="ribbon-bar"></div>
+      <p class="join-subtitle">Bingo familiar argentino de 90 bolillas · 100% sin internet</p>
+
+      <form id="joinForm" class="join-form">
+        <input
+          id="inputPlayerName"
+          type="text"
+          class="input"
+          placeholder="Tu nombre (ej: Abuela Rosa, Juan...)"
+          maxlength="28"
+          autocomplete="name"
+          required
+        />
+        <button type="submit" class="btn btn-gold btn-lg">Entrar a jugar</button>
+      </form>
+
+      <p class="setting-desc" style="margin-top: 14px;">
+        Elegí hasta 6 cartones. Los números que salgan se marcan solos automáticamente.
+      </p>
+    </section>
+  </main>
+
+  <!-- Pantalla Principal del Jugador -->
+  <main id="playerScreen" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/img/icon.png" alt="Bingo Criollo" class="brand-icon" />
+        <div>
+          <h1 class="brand-title">BINGO CRIOLLO</h1>
+          <div class="brand-sub">
+            <span id="connDot" class="status-dot"></span>
+            <span id="lblPlayerName">Jugador</span>
+            <span>·</span>
+            <span id="lblCardQuota">0 / 6 cartones</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnTogglePicker" class="btn btn-gold btn-sm">Elegir cartones</button>
+        <button id="btnOpenBoard" class="btn btn-sm">Tablero 1-90</button>
+        <button id="btnToggleLocalVoice" class="btn btn-ghost btn-sm" title="Activar o silenciar voz en este celular">🔇 Voz acá</button>
+        <button id="btnToggleCompact" class="btn btn-ghost btn-sm" title="Alternar vista compacta">Vista</button>
+      </div>
+    </header>
+
+    <!-- Barra en vivo de bolillas -->
+    <section class="live-call-bar">
+      <div id="playerLastBall" class="ball-badge empty">--</div>
+      <div class="live-call-info">
+        <div id="playerLastApodo" class="live-call-apodo">Esperando que arranque el bolillero...</div>
+        <div id="playerBallMeta" class="live-call-meta">0 / 90 bolillas · 0 jugadores conectados</div>
+      </div>
+      <div id="playerRecentBalls" class="recent-balls"></div>
+    </section>
+
+    <!-- Banner de Ganadores (Línea / Bingo) -->
+    <section id="playerWinnerBanner" class="winner-banner hidden">
+      <div>
+        <div id="playerWinnerTitle" class="winner-banner-title"></div>
+        <div id="playerWinnerChips" class="winner-chips"></div>
+      </div>
+    </section>
+
+    <!-- Panel Selector de Cartones (hasta 6 por jugador) -->
+    <section id="pickerPanel" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Elegí tus cartones (máximo 6)</h2>
+          <div id="pickerSubtitle" class="setting-desc">Podés elegir al azar, buscar entre los libres o filtrar por tus números favoritos.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btnReleaseAll" class="btn btn-ghost btn-sm hidden">Soltar todos</button>
+          <button id="btnClosePicker" class="btn btn-sm hidden">Ver mis cartones</button>
+        </div>
+      </div>
+
+      <div id="pickerLockedNotice" class="pill pill-red hidden" style="margin-bottom: 10px;">
+        El sorteo ya comenzó. Los cartones están bloqueados por el anfitrión.
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-picker-tab="auto">Automático</button>
+        <button class="tab-btn" data-picker-tab="browse">Buscar libres</button>
+        <button class="tab-btn" data-picker-tab="filter">Filtrar por números</button>
+      </div>
+
+      <!-- TAB 1: Elección Automática -->
+      <div id="tabAuto">
+        <p class="setting-desc" style="margin-top:0; margin-bottom:10px;">
+          Elegí cuántos cartones querés recibir al azar entre los que todavía no están asignados:
+        </p>
+        <div class="quick-actions-grid">
+          <button class="btn btn-gold" data-random-count="1">+1 Cartón al azar</button>
+          <button class="btn btn-gold" data-random-count="2">+2 Cartones al azar</button>
+          <button class="btn btn-gold" data-random-count="3">+3 Cartones al azar</button>
+          <button class="btn btn-celeste" data-random-count="6">Completar hasta 6</button>
+        </div>
+        <div style="margin-top:10px;">
+          <button id="btnClaimSeries" class="btn btn-emerald" style="width:100%;">
+            ★ Elegir Serie Completa de 6 cartones (contiene los 90 números sin repetir)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Explorar cartones libres -->
+      <div id="tabBrowse" class="hidden">
+        <div class="filter-row">
+          <input id="inputSearchCode" type="text" class="input" placeholder="Buscar por N° de cartón (ej: 042)..." inputmode="numeric" />
+          <button id="btnSearchBrowse" class="btn btn-gold">Buscar</button>
+          <button id="btnRefreshBrowse" class="btn btn-ghost">Actualizar</button>
+        </div>
+        <div id="browseSummary" class="setting-desc" style="margin-bottom:8px;"></div>
+        <div id="browseGrid" class="cards-grid compact"></div>
+        <div id="browsePagination" class="pagination hidden">
+          <button id="btnBrowsePrev" class="btn btn-sm">◀ Anterior</button>
+          <span id="lblBrowsePage" class="pill">Página 1 / 1</span>
+          <button id="btnBrowseNext" class="btn btn-sm">Siguiente ▶</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: Filtrar por números deseados -->
+      <div id="tabFilter" class="hidden">
+        <p class="setting-desc" style="margin-top:0; margin-bottom:8px;">
+          Escribí o tocá los números que querés que tenga tu cartón (ej: fechas de cumpleaños o números de la suerte):
+        </p>
+        <div class="filter-row">
+          <input id="inputFilterNumbers" type="text" class="input" placeholder="Ej: 7, 15, 22, 88" />
+          <button id="btnApplyFilter" class="btn btn-gold">Filtrar</button>
+          <button id="btnToggleNumPad" class="btn btn-celeste">Elegir del 1 al 90</button>
+          <button id="btnClearFilter" class="btn btn-ghost">Limpiar</button>
+        </div>
+
+        <div id="filterChips" class="chips-row"></div>
+        <div id="mini90Picker" class="mini-90-picker hidden"></div>
+        <div id="filterError" class="pill pill-red hidden" style="margin-bottom:8px;"></div>
+
+        <div id="filterSummaryRow" class="panel-header" style="margin-bottom:8px;">
+          <div id="filterSummary" class="setting-desc"></div>
+          <button id="btnClaimCustomCard" class="btn btn-emerald btn-sm hidden">
+            ★ Crear y elegir cartón libre con estos números
+          </button>
+        </div>
+
+        <div id="filterGrid" class="cards-grid compact"></div>
+        <div id="filterPagination" class="pagination hidden">
+          <button id="btnFilterPrev" class="btn btn-sm">◀ Anterior</button>
+          <span id="lblFilterPage" class="pill">Página 1 / 1</span>
+          <button id="btnFilterNext" class="btn btn-sm">Siguiente ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mis Cartones en Juego -->
+    <section id="myCardsSection" class="panel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Mis Cartones (<span id="lblMyCardsCount">0</span> / 6)</h2>
+          <div class="setting-desc">Cada número que canta el bolillero se marca automáticamente con ficha roja.</div>
+        </div>
+        <div id="myCardsProgressPill" class="pill pill-celeste">Sin cartones aún</div>
+      </div>
+
+      <div id="myCardsEmpty" style="text-align:center; padding: 24px 10px; color: var(--text-muted);">
+        Todavía no elegiste cartones. Usá el panel de arriba para elegir hasta 6 cartones.
+      </div>
+      <div id="myCardsGrid" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal Tablero 1-90 -->
+  <div id="boardModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">Bolillas salidas (<span id="modalBoardCount">0</span> / 90)</h3>
+        <button id="btnCloseBoardModal" class="btn btn-sm">Cerrar</button>
+      </div>
+      <div id="modalBoard90" class="board-90"></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common.js?v=3"></script>
+  <script src="/js/player.js?v=3"></script>
+</body>
+</html>
